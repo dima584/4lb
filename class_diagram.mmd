@@ -1,0 +1,28 @@
+classDiagram
+    class Doctor {
+        +doctor_id: str
+        +full_name: str
+        +specialty: str
+    }
+    class Course {
+        +course_id: str
+        +title: str
+        +points: int
+    }
+    class CourseCompletion {
+        +completion_id: int
+        +doctor: Doctor
+        +course: Course
+        +completed_at: datetime
+    }
+    class QualificationRegister {
+        -_completions: list[CourseCompletion]
+        -_next_completion_id: int
+        +record_completion(doctor, course, completed_at) CourseCompletion
+        +points_for_last_five_years(doctor, as_of) int
+        +doctors_below_requirement(doctors, as_of) list
+        +ensure_requirement_met(doctor, as_of) int
+    }
+    Doctor "1" <-- "0..*" CourseCompletion : association
+    Course "1" <-- "0..*" CourseCompletion : association
+    QualificationRegister "1" o-- "0..*" CourseCompletion : aggregation
