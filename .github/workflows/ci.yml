@@ -1,0 +1,59 @@
+
+name: Qualification module CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Test (pytest)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: python -m pip install -r requirements-dev.txt
+
+      - name: Run tests
+        run: python -m pytest -v
+
+  build:
+    name: Build and run Docker image
+    needs: test
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Capture local output
+        run: python main.py > local-output.txt
+
+      - name: Build Docker image
+        run: docker build -t qualification-module:ci .
+
+      - name: Run container and compare output
+        run: |
+          docker run --rm qualification-module:ci > container-output.txt
+          diff -u local-output.txt container-output.txt
+          cat container-output.txt
